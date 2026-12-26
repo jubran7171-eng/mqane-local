@@ -1,1 +1,676 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f7a4d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="مقاني محلي">
+<title>مقاني محلي - إدارة المراح</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<style>
+:root{
+  --green:#1f7a4d; --green-dark:#155c39; --bg:#f4f6f5; --card:#fff;
+  --text:#1c2321; --muted:#6b7772; --border:#e3e8e5;
+  --danger:#c0392b; --warn:#b7791f; --shadow:0 2px 10px rgba(0,0,0,.06); --radius:14px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{font-family:"Segoe UI",Tahoma,"Noto Kufi Arabic",system-ui,sans-serif;
+  background:var(--bg);color:var(--text);padding-bottom:78px;font-size:15px}
+.topbar{position:sticky;top:0;z-index:10;background:var(--green);color:#fff;
+  display:flex;align-items:center;justify-content:space-between;padding:12px 16px;
+  box-shadow:0 2px 8px rgba(0,0,0,.15)}
+.brand{font-weight:700;font-size:17px}
+.btn-icon{background:rgba(255,255,255,.2);color:#fff;border:none;width:38px;height:38px;
+  border-radius:50%;font-size:20px;cursor:pointer}
+main{padding:14px;max-width:720px;margin:0 auto}
+.bottomnav{position:fixed;bottom:0;left:0;right:0;z-index:20;background:#fff;
+  border-top:1px solid var(--border);display:flex;justify-content:space-around;
+  padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+.bottomnav button{flex:1;background:none;border:none;padding:6px 2px;display:flex;
+  flex-direction:column;align-items:center;gap:2px;font-size:11px;color:var(--muted);
+  cursor:pointer;border-radius:10px;font-family:inherit}
+.bottomnav button.active{color:var(--green);background:#e8f3ee}
+.card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);
+  padding:14px;margin-bottom:12px;border:1px solid var(--border)}
+.card h3{margin:0 0 10px;font-size:16px}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:12px}
+.stat{background:var(--card);border-radius:var(--radius);padding:14px;
+  border:1px solid var(--border);box-shadow:var(--shadow);text-align:center}
+.stat .num{font-size:24px;font-weight:800;color:var(--green)}
+.stat .lbl{font-size:12px;color:var(--muted);margin-top:2px}
+.btn{border:none;border-radius:10px;padding:10px 16px;font-size:14px;cursor:pointer;
+  font-family:inherit;font-weight:600}
+.btn.primary{background:var(--green);color:#fff}
+.btn.primary:active{background:var(--green-dark)}
+.btn.ghost{background:#eef3f0;color:var(--text)}
+.btn.danger{background:#fdecea;color:var(--danger)}
+.btn.block{display:block;width:100%;margin-top:8px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+input,select,textarea{width:100%;padding:10px;border:1px solid var(--border);
+  border-radius:10px;font-family:inherit;font-size:14px;background:#fff;color:var(--text);margin-top:4px}
+label{display:block;font-size:13px;color:var(--muted);margin-bottom:10px}
+.list-item{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border)}
+.list-item:last-child{border-bottom:none}
+.avatar{width:42px;height:42px;border-radius:50%;background:#e8f3ee;display:flex;
+  align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.list-item .info{flex:1;min-width:0}
+.list-item .title{font-weight:700;font-size:14px}
+.list-item .sub{font-size:12px;color:var(--muted);overflow:hidden;
+  text-overflow:ellipsis;white-space:nowrap}
+.tag{display:inline-block;font-size:11px;padding:2px 8px;border-radius:20px;
+  background:#eef3f0;color:var(--muted);margin-inline-start:6px}
+.tag.male{background:#e6f0fb;color:#1f5c9e}
+.tag.female{background:#fdeaf3;color:#9e1f6a}
+.tag.sold{background:#fff4e0;color:var(--warn)}
+.tag.dead{background:#fdecea;color:var(--danger)}
+.empty{text-align:center;color:var(--muted);padding:24px 8px;font-size:14px}
+.muted{color:var(--muted);font-size:12px}
+.fab-row{display:flex;gap:8px;margin-bottom:12px}
+.modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:50;
+  display:flex;align-items:flex-end;justify-content:center}
+.modal{background:#fff;width:100%;max-width:560px;border-radius:18px 18px 0 0;
+  max-height:90vh;overflow:auto;padding:16px}
+.modal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.modal-head h3{margin:0;font-size:17px}
+.modal-head button{background:none;border:none;font-size:20px;cursor:pointer;color:var(--muted)}
+.form-actions{display:flex;gap:8px;margin-top:8px}
+.form-actions .btn{flex:1}
+@media (min-width:640px){.stats{grid-template-columns:repeat(4,1fr)}}
+</style>
+</head>
+<body>
 
+<header class="topbar">
+  <div class="brand">🐑 <span id="farmName">مراحي</span></div>
+  <button class="btn-icon" onclick="openAnimalForm()" title="إضافة رأس">＋</button>
+</header>
+
+<main id="app"></main>
+
+<nav class="bottomnav">
+  <button data-tab="home">🏠<span>الرئيسية</span></button>
+  <button data-tab="animals">🐑<span>الحلال</span></button>
+  <button data-tab="health">💉<span>الصحة</span></button>
+  <button data-tab="finance">💰<span>المالية</span></button>
+  <button data-tab="more">⚙️<span>المزيد</span></button>
+</nav>
+
+<div id="modalRoot"></div>
+
+<script>
+const KEY = 'mqane_local_v1';
+let DB = loadDB();
+let currentTab = 'home';
+let animalFilter = { q:'', pen:'', sex:'' };
+
+function loadDB(){
+  try{
+    const raw = localStorage.getItem(KEY);
+    if(raw){
+      const d = JSON.parse(raw);
+      return {
+        pens: d.pens||[], animals: d.animals||[], health: d.health||[],
+        vaccinations: d.vaccinations||[], feed: d.feed||[],
+        finance: d.finance||[], settings: d.settings||{farmName:'مراحي'}
+      };
+    }
+  }catch(e){}
+  return {pens:[],animals:[],health:[],vaccinations:[],feed:[],finance:[],settings:{farmName:'مراحي'}};
+}
+function saveDB(){ try{ localStorage.setItem(KEY, JSON.stringify(DB)); }catch(e){ console.warn('تعذر الحفظ', e); } }
+function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+function esc(s){ return String(s??'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function todayISO(){ return new Date().toISOString().slice(0,10); }
+function daysUntil(dateStr){
+  if(!dateStr) return null;
+  const d = new Date(dateStr+'T00:00:00');
+  const t = new Date(); t.setHours(0,0,0,0);
+  return Math.round((d - t) / 86400000);
+}
+
+function switchTab(tab){ currentTab = tab; render(); window.scrollTo(0,0); }
+
+function render(){
+  document.getElementById('farmName').textContent = (DB.settings && DB.settings.farmName) || 'مراحي';
+  document.querySelectorAll('.bottomnav button').forEach(b=>
+    b.classList.toggle('active', b.dataset.tab === currentTab));
+  const app = document.getElementById('app');
+  const map = { home: renderHome, animals: renderAnimals, health: renderHealth,
+                finance: renderFinance, more: renderMore };
+  app.innerHTML = (map[currentTab] || renderHome)();
+}
+
+/* ================= الرئيسية ================= */
+function renderHome(){
+  const active = DB.animals.filter(a=>a.status==='active');
+  const males = active.filter(a=>a.sex==='male').length;
+  const females = active.filter(a=>a.sex==='female').length;
+  const upcoming = DB.vaccinations
+    .map(v=>({...v, d: daysUntil(v.nextDate)}))
+    .filter(v=>v.d!==null && v.d<=30)
+    .sort((a,b)=>a.d-b.d);
+  const month = new Date().toISOString().slice(0,7);
+  const fin = sumFinance(month);
+
+  return `
+    <div class="stats">
+      <div class="stat"><div class="num">${active.length}</div><div class="lbl">إجمالي الحلال النشط</div></div>
+      <div class="stat"><div class="num">${males}</div><div class="lbl">ذكور</div></div>
+      <div class="stat"><div class="num">${females}</div><div class="lbl">إناث</div></div>
+      <div class="stat"><div class="num">${DB.pens.length}</div><div class="lbl">الحظائر</div></div>
+    </div>
+
+    ${upcoming.length ? `
+    <div class="card">
+      <h3>⏰ تطعيمات قادمة أو متأخرة</h3>
+      ${upcoming.slice(0,5).map(v=>{
+        const a = DB.animals.find(x=>x.id===v.animalId);
+        const label = v.d < 0 ? `متأخرة ${Math.abs(v.d)} يوم` : (v.d===0 ? 'اليوم' : `بعد ${v.d} يوم`);
+        return `<div class="list-item">
+          <div class="avatar">💉</div>
+          <div class="info">
+            <div class="title">${esc(v.vaccine||'تطعيم')} — ${esc(a&&a.tag||'؟')}</div>
+            <div class="sub">${esc(v.nextDate||'')} · ${label}</div>
+          </div>
+        </div>`;
+      }).join('')}
+    </div>` : ''}
+
+    <div class="card">
+      <h3>💰 مالية هذا الشهر</h3>
+      <div class="row">
+        <div class="stat" style="flex:1;margin:0"><div class="num" style="color:#1f7a4d">${fin.inc}</div><div class="lbl">دخل</div></div>
+        <div class="stat" style="flex:1;margin:0"><div class="num" style="color:#c0392b">${fin.exp}</div><div class="lbl">مصروف</div></div>
+        <div class="stat" style="flex:1;margin:0"><div class="num">${fin.net}</div><div class="lbl">الصافي</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>⚡ إجراءات سريعة</h3>
+      <div class="fab-row">
+        <button class="btn primary" style="flex:1" onclick="openAnimalForm()">＋ رأس جديد</button>
+        <button class="btn ghost" style="flex:1" onclick="openVaccinationForm()">＋ تطعيم</button>
+      </div>
+      <div class="fab-row">
+        <button class="btn ghost" style="flex:1" onclick="openFinanceForm()">＋ عملية مالية</button>
+        <button class="btn ghost" style="flex:1" onclick="switchTab('animals')">عرض الحلال</button>
+      </div>
+    </div>
+  `;
+}
+
+function sumFinance(month){
+  let inc = 0, exp = 0;
+  DB.finance.forEach(f=>{
+    if(month && !(f.date||'').startsWith(month)) return;
+    if(f.type === 'income') inc += Number(f.amount)||0;
+    else exp += Number(f.amount)||0;
+  });
+  return { inc, exp, net: inc - exp };
+}
+
+/* ================= الحلال ================= */
+function animalsListHtml(){
+  let list = DB.animals.slice();
+  if(animalFilter.q){
+    const q = animalFilter.q.toLowerCase();
+    list = list.filter(a =>
+      (a.tag||'').toLowerCase().includes(q) || (a.name||'').toLowerCase().includes(q));
+  }
+  if(animalFilter.pen) list = list.filter(a => a.penId === animalFilter.pen);
+  if(animalFilter.sex) list = list.filter(a => a.sex === animalFilter.sex);
+  list.sort((a,b)=>(a.status==='active'?0:1)-(b.status==='active'?0:1));
+
+  if(!list.length) return `<div class="empty">لا يوجد حلال مطابق. أضف رأسًا جديدًا.</div>`;
+
+  return list.map(a=>{
+    const pen = DB.pens.find(p=>p.id===a.penId);
+    const sexLbl = a.sex==='male' ? 'ذكر' : 'أنثى';
+    const sexCls = a.sex==='male' ? 'male' : 'female';
+    const statusTag = a.status==='sold' ? `<span class="tag sold">مباع</span>`
+                    : a.status==='dead' ? `<span class="tag dead">نافق</span>` : '';
+    return `<div class="list-item" onclick="openAnimalForm('${a.id}')">
+      <div class="avatar">${a.sex==='male'?'🐏':'🐑'}</div>
+      <div class="info">
+        <div class="title">${esc(a.tag)} ${a.name?'· '+esc(a.name):''}
+          <span class="tag ${sexCls}">${sexLbl}</span> ${statusTag}</div>
+        <div class="sub">${pen?esc(pen.name):'بدون حظيرة'}${a.weight?' · '+esc(a.weight)+' كجم':''}${a.birthDate?' · '+esc(a.birthDate):''}</div>
+      </div>
+      <div style="color:var(--muted);font-size:18px">‹</div>
+    </div>`;
+  }).join('');
+}
+
+function refreshAnimalsList(){
+  const el = document.getElementById('animalsList');
+  if(el) el.innerHTML = animalsListHtml();
+}
+
+function renderAnimals(){
+  const penOpts = DB.pens.map(p=>
+    `<option value="${p.id}" ${animalFilter.pen===p.id?'selected':''}>${esc(p.name)}</option>`).join('');
+  return `
+    <div class="fab-row">
+      <button class="btn primary" style="flex:1" onclick="openAnimalForm()">＋ إضافة رأس</button>
+    </div>
+    <div class="card">
+      <input id="animalsSearch" placeholder="بحث بالرقم أو الاسم..." value="${esc(animalFilter.q)}"
+        oninput="animalFilter.q=this.value; refreshAnimalsList()">
+      <div class="row" style="margin-top:8px">
+        <select onchange="animalFilter.pen=this.value; refreshAnimalsList()" style="flex:1">
+          <option value="">كل الحظائر</option>${penOpts}
+        </select>
+        <select onchange="animalFilter.sex=this.value; refreshAnimalsList()" style="flex:1">
+          <option value="">الكل</option>
+          <option value="male" ${animalFilter.sex==='male'?'selected':''}>ذكور</option>
+          <option value="female" ${animalFilter.sex==='female'?'selected':''}>إناث</option>
+        </select>
+      </div>
+    </div>
+    <div class="card" id="animalsList">${animalsListHtml()}</div>
+  `;
+}
+
+function animalOptions(selectedId){
+  const opts = DB.animals.filter(a=>a.status==='active').map(a=>
+    `<option value="${a.id}" ${a.id===selectedId?'selected':''}>${esc(a.tag)}${a.name?' · '+esc(a.name):''}</option>`).join('');
+  return `<option value="">اختر رأسًا</option>${opts}`;
+}
+
+function openAnimalForm(id){
+  const a = id ? DB.animals.find(x=>x.id===id) : null;
+  const pens = DB.pens.map(p=>
+    `<option value="${p.id}" ${a&&a.penId===p.id?'selected':''}>${esc(p.name)}</option>`).join('');
+  openModal(a?'تعديل رأس':'إضافة رأس جديد', `
+    <label>الرقم/الوسم <input id="f_tag" value="${a?esc(a.tag):''}" placeholder="مثال: 101"></label>
+    <label>الاسم <input id="f_name" value="${a?esc(a.name||''):''}" placeholder="اختياري"></label>
+    <label>الجنس
+      <select id="f_sex">
+        <option value="male" ${a&&a.sex==='male'?'selected':''}>ذكر</option>
+        <option value="female" ${a&&a.sex==='female'?'selected':''}>أنثى</option>
+      </select>
+    </label>
+    <label>تاريخ الميلاد <input id="f_birth" type="date" value="${a?esc(a.birthDate||''):''}"></label>
+    <label>الوزن (كجم) <input id="f_weight" type="number" inputmode="decimal" value="${a?esc(a.weight||''):''}"></label>
+    <label>الحظيرة
+      <select id="f_pen"><option value="">بدون</option>${pens}</select>
+    </label>
+    <label>الحالة
+      <select id="f_status">
+        <option value="active" ${!a||a.status==='active'?'selected':''}>نشط</option>
+        <option value="sold" ${a&&a.status==='sold'?'selected':''}>مباع</option>
+        <option value="dead" ${a&&a.status==='dead'?'selected':''}>نافق</option>
+      </select>
+    </label>
+    <label>ملاحظات <textarea id="f_notes" rows="2">${a?esc(a.notes||''):''}</textarea></label>
+    <div class="form-actions">
+      <button class="btn primary" onclick="saveAnimal('${id||''}')">حفظ</button>
+      ${a?`<button class="btn danger" onclick="deleteAnimal('${id}')">حذف</button>`:''}
+    </div>
+  `);
+}
+
+function saveAnimal(id){
+  const tag = document.getElementById('f_tag').value.trim();
+  if(!tag){ alert('الرقم/الوسم مطلوب'); return; }
+  const data = {
+    tag,
+    name: document.getElementById('f_name').value.trim(),
+    sex: document.getElementById('f_sex').value,
+    birthDate: document.getElementById('f_birth').value,
+    weight: document.getElementById('f_weight').value,
+    penId: document.getElementById('f_pen').value || null,
+    status: document.getElementById('f_status').value,
+    notes: document.getElementById('f_notes').value.trim()
+  };
+  if(id){
+    const a = DB.animals.find(x=>x.id===id);
+    if(a) Object.assign(a, data);
+  } else {
+    DB.animals.push({ id: uid(), createdAt: new Date().toISOString(), ...data });
+  }
+  saveDB(); closeModal(); render();
+}
+
+function deleteAnimal(id){
+  if(!confirm('حذف هذا الرأس نهائيًا؟')) return;
+  DB.animals = DB.animals.filter(a=>a.id!==id);
+  DB.health = DB.health.filter(r=>r.animalId!==id);
+  DB.vaccinations = DB.vaccinations.filter(v=>v.animalId!==id);
+  DB.feed = DB.feed.filter(f=>f.animalId!==id);
+  saveDB(); closeModal(); render();
+}
+
+/* ================= الصحة ================= */
+function renderHealth(){
+  const vacs = DB.vaccinations.slice().sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+  const recs = DB.health.slice().sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+  return `
+    <div class="fab-row">
+      <button class="btn primary" style="flex:1" onclick="openVaccinationForm()">＋ تطعيم</button>
+      <button class="btn ghost" style="flex:1" onclick="openHealthForm()">＋ سجل مرضي</button>
+    </div>
+    <div class="card">
+      <h3>💉 التطعيمات</h3>
+      ${vacs.length ? vacs.map(v=>{
+        const a = DB.animals.find(x=>x.id===v.animalId);
+        const d = daysUntil(v.nextDate);
+        const note = d!==null && d<=30 ? (d<0?' · متأخر':' · قريب') : '';
+        return `<div class="list-item">
+          <div class="avatar">💉</div>
+          <div class="info">
+            <div class="title">${esc(v.vaccine||'تطعيم')} — ${esc(a&&a.tag||'؟')}</div>
+            <div class="sub">${esc(v.date||'')}${v.nextDate?' · القادم: '+esc(v.nextDate):''}${note}</div>
+          </div>
+          <button class="btn ghost" style="padding:6px 10px;font-size:12px"
+            onclick="deleteRecord('vaccinations','${v.id}')">حذف</button>
+        </div>`;
+      }).join('') : `<div class="empty">لا توجد تطعيمات مسجلة.</div>`}
+    </div>
+    <div class="card">
+      <h3>🩺 السجل المرضي</h3>
+      ${recs.length ? recs.map(r=>{
+        const a = DB.animals.find(x=>x.id===r.animalId);
+        return `<div class="list-item">
+          <div class="avatar">🩺</div>
+          <div class="info">
+            <div class="title">${esc(r.type||'مرض')} — ${esc(a&&a.tag||'؟')}</div>
+            <div class="sub">${esc(r.date||'')}${r.description?' · '+esc(r.description):''}</div>
+          </div>
+          <button class="btn ghost" style="padding:6px 10px;font-size:12px"
+            onclick="deleteRecord('health','${r.id}')">حذف</button>
+        </div>`;
+      }).join('') : `<div class="empty">لا يوجد سجل مرضي.</div>`}
+    </div>
+  `;
+}
+
+function openVaccinationForm(){
+  if(!DB.animals.length){ alert('أضف رأسًا أولاً من تبويب الحلال'); return; }
+  openModal('إضافة تطعيم', `
+    <label>الرأس <select id="v_animal">${animalOptions()}</select></label>
+    <label>اسم التطعيم <input id="v_vaccine" placeholder="مثال: الحمى القلاعية"></label>
+    <label>تاريخ التطعيم <input id="v_date" type="date" value="${todayISO()}"></label>
+    <label>موعد الجرعة القادمة (اختياري) <input id="v_next" type="date"></label>
+    <label>ملاحظات <textarea id="v_notes" rows="2"></textarea></label>
+    <div class="form-actions"><button class="btn primary" onclick="saveVaccination()">حفظ</button></div>
+  `);
+}
+function saveVaccination(){
+  const animalId = document.getElementById('v_animal').value;
+  if(!animalId){ alert('اختر الرأس'); return; }
+  const vaccine = document.getElementById('v_vaccine').value.trim();
+  if(!vaccine){ alert('اسم التطعيم مطلوب'); return; }
+  DB.vaccinations.push({
+    id: uid(), animalId, vaccine,
+    date: document.getElementById('v_date').value,
+    nextDate: document.getElementById('v_next').value,
+    notes: document.getElementById('v_notes').value.trim()
+  });
+  saveDB(); closeModal(); render();
+}
+
+function openHealthForm(){
+  if(!DB.animals.length){ alert('أضف رأسًا أولاً'); return; }
+  openModal('إضافة سجل مرضي', `
+    <label>الرأس <select id="h_animal">${animalOptions()}</select></label>
+    <label>نوع الحالة <input id="h_type" placeholder="مثال: التهاب"></label>
+    <label>التاريخ <input id="h_date" type="date" value="${todayISO()}"></label>
+    <label>الوصف/العلاج <textarea id="h_desc" rows="2"></textarea></label>
+    <label>التكلفة (اختياري) <input id="h_cost" type="number" inputmode="decimal"></label>
+    <div class="form-actions"><button class="btn primary" onclick="saveHealth()">حفظ</button></div>
+  `);
+}
+function saveHealth(){
+  const animalId = document.getElementById('h_animal').value;
+  if(!animalId){ alert('اختر الرأس'); return; }
+  const type = document.getElementById('h_type').value.trim();
+  if(!type){ alert('نوع الحالة مطلوب'); return; }
+  DB.health.push({
+    id: uid(), animalId, type,
+    date: document.getElementById('h_date').value,
+    description: document.getElementById('h_desc').value.trim(),
+    cost: document.getElementById('h_cost').value
+  });
+  saveDB(); closeModal(); render();
+}
+
+/* ================= المالية ================= */
+function renderFinance(){
+  const list = DB.finance.slice().sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+  const all = sumFinance(null);
+  return `
+    <div class="fab-row">
+      <button class="btn primary" style="flex:1" onclick="openFinanceForm()">＋ عملية مالية</button>
+    </div>
+    <div class="stats" style="grid-template-columns:repeat(3,1fr)">
+      <div class="stat"><div class="num" style="color:#1f7a4d">${all.inc}</div><div class="lbl">إجمالي الدخل</div></div>
+      <div class="stat"><div class="num" style="color:#c0392b">${all.exp}</div><div class="lbl">إجمالي المصروف</div></div>
+      <div class="stat"><div class="num">${all.net}</div><div class="lbl">الصافي</div></div>
+    </div>
+    <div class="card">
+      <h3>📒 العمليات</h3>
+      ${list.length ? list.map(f=>`
+        <div class="list-item">
+          <div class="avatar">${f.type==='income'?'💵':'🧾'}</div>
+          <div class="info">
+            <div class="title">${f.type==='income'?'دخل':'مصروف'} · ${esc(f.amount)}</div>
+            <div class="sub">${esc(f.date||'')}${f.note?' · '+esc(f.note):''}</div>
+          </div>
+          <button class="btn ghost" style="padding:6px 10px;font-size:12px"
+            onclick="deleteRecord('finance','${f.id}')">حذف</button>
+        </div>
+      `).join('') : `<div class="empty">لا توجد عمليات مالية.</div>`}
+    </div>
+  `;
+}
+
+function openFinanceForm(){
+  openModal('عملية مالية', `
+    <label>النوع
+      <select id="f_type">
+        <option value="expense">مصروف</option>
+        <option value="income">دخل</option>
+      </select>
+    </label>
+    <label>المبلغ <input id="f_amount" type="number" inputmode="decimal" placeholder="0"></label>
+    <label>التاريخ <input id="f_date" type="date" value="${todayISO()}"></label>
+    <label>ملاحظة <input id="f_note" placeholder="مثال: علف، بيع خروف..."></label>
+    <div class="form-actions"><button class="btn primary" onclick="saveFinance()">حفظ</button></div>
+  `);
+}
+function saveFinance(){
+  const amount = parseFloat(document.getElementById('f_amount').value);
+  if(!amount || amount<=0){ alert('أدخل مبلغًا صحيحًا'); return; }
+  DB.finance.push({
+    id: uid(),
+    type: document.getElementById('f_type').value,
+    amount,
+    date: document.getElementById('f_date').value,
+    note: document.getElementById('f_note').value.trim()
+  });
+  saveDB(); closeModal(); render();
+}
+
+/* ================= المزيد ================= */
+function renderMore(){
+  return `
+    <div class="card">
+      <h3>🏠 الحظائر</h3>
+      <div class="fab-row">
+        <button class="btn primary" style="flex:1" onclick="openPenForm()">＋ إضافة حظيرة</button>
+      </div>
+      ${DB.pens.length ? DB.pens.map(p=>{
+        const count = DB.animals.filter(a=>a.penId===p.id && a.status==='active').length;
+        return `<div class="list-item">
+          <div class="avatar">🏠</div>
+          <div class="info">
+            <div class="title">${esc(p.name)}</div>
+            <div class="sub">${count} رأس${p.capacity?' · السعة '+esc(p.capacity):''}</div>
+          </div>
+          <button class="btn ghost" style="padding:6px 10px;font-size:12px"
+            onclick="deleteRecord('pens','${p.id}')">حذف</button>
+        </div>`;
+      }).join('') : `<div class="empty">لا توجد حظائر.</div>`}
+    </div>
+
+    <div class="card">
+      <h3>📊 التقارير</h3>
+      <button class="btn ghost block" onclick="exportCSV()">تصدير الحلال CSV</button>
+      <button class="btn ghost block" onclick="exportFinanceCSV()">تصدير المالية CSV</button>
+    </div>
+
+    <div class="card">
+      <h3>💾 النسخ الاحتياطي</h3>
+      <p class="muted">احفظ نسخة من بياناتك على جهازك، أو استعدها من ملف.</p>
+      <button class="btn primary block" onclick="exportBackup()">تنزيل نسخة احتياطية (JSON)</button>
+      <label class="btn ghost block" style="text-align:center;cursor:pointer;margin-top:8px">
+        استيراد نسخة احتياطية
+        <input type="file" accept=".json,application/json" style="display:none" onchange="importBackup(event)">
+      </label>
+      <label style="margin-top:10px">أو الصق نسخة JSON هنا
+        <textarea id="backupText" rows="4" placeholder='{"pens":[],"animals":[]...}'></textarea>
+      </label>
+      <button class="btn ghost block" onclick="importBackupFromText()">استيراد من النص</button>
+      <button class="btn danger block" onclick="resetData()">حذف كل البيانات</button>
+    </div>
+
+    <div class="card">
+      <h3>⚙️ الإعدادات</h3>
+      <label>اسم المراح
+        <input id="farmNameInput" value="${esc((DB.settings&&DB.settings.farmName)||'مراحي')}"
+          oninput="DB.settings.farmName=this.value; saveDB(); document.getElementById('farmName').textContent=this.value||'مراحي'">
+      </label>
+      <p class="muted">البيانات محفوظة محليًا على هذا الجهاز فقط، ولا تُرسل لأي مكان.</p>
+    </div>
+  `;
+}
+
+function openPenForm(){
+  openModal('إضافة حظيرة', `
+    <label>اسم الحظيرة <input id="p_name" placeholder="مثال: حظيرة 1"></label>
+    <label>السعة (اختياري) <input id="p_cap" type="number" inputmode="numeric"></label>
+    <div class="form-actions"><button class="btn primary" onclick="savePen()">حفظ</button></div>
+  `);
+}
+function savePen(){
+  const name = document.getElementById('p_name').value.trim();
+  if(!name){ alert('الاسم مطلوب'); return; }
+  DB.pens.push({ id: uid(), name, capacity: document.getElementById('p_cap').value });
+  saveDB(); closeModal(); render();
+}
+
+function deleteRecord(collection, id){
+  if(!confirm('تأكيد الحذف؟')) return;
+  const idx = DB[collection].findIndex(x=>x.id===id);
+  if(idx > -1) DB[collection].splice(idx, 1);
+  if(collection === 'pens'){
+    DB.animals.forEach(a=>{ if(a.penId === id) a.penId = null; });
+  }
+  saveDB(); closeModal(); render();
+}
+
+/* ================= التصدير/الاستيراد ================= */
+function download(filename, content, type){
+  const blob = new Blob([content], {type: type || 'text/plain;charset=utf-8'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click();
+  setTimeout(()=>{ document.body.removeChild(a); URL.revokeObjectURL(url); }, 500);
+}
+function csvEscape(v){ v = String(v??''); return '"' + v.replace(/"/g,'""') + '"'; }
+
+function exportCSV(){
+  const headers = ['الرقم','الاسم','الجنس','تاريخ الميلاد','الوزن','الحظيرة','الحالة','ملاحظات'];
+  const rows = DB.animals.map(a=>{
+    const pen = DB.pens.find(p=>p.id===a.penId);
+    return [a.tag, a.name, a.sex==='male'?'ذكر':'أنثى', a.birthDate, a.weight,
+            pen?pen.name:'', a.status, a.notes].map(csvEscape).join(',');
+  });
+  download('animals.csv',
+    '\ufeff' + headers.map(csvEscape).join(',') + '\n' + rows.join('\n'),
+    'text/csv;charset=utf-8');
+}
+function exportFinanceCSV(){
+  const headers = ['النوع','المبلغ','التاريخ','ملاحظة'];
+  const rows = DB.finance.map(f=>[
+    f.type==='income'?'دخل':'مصروف', f.amount, f.date, f.note
+  ].map(csvEscape).join(','));
+  download('finance.csv',
+    '\ufeff' + headers.map(csvEscape).join(',') + '\n' + rows.join('\n'),
+    'text/csv;charset=utf-8');
+}
+function exportBackup(){
+  download('mqane-backup-' + todayISO() + '.json', JSON.stringify(DB, null, 2), 'application/json');
+}
+function importBackup(ev){
+  const file = ev.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = e=>{
+    try{ applyImport(JSON.parse(e.target.result)); }
+    catch(err){ alert('ملف غير صالح'); }
+  };
+  reader.readAsText(file);
+  ev.target.value = '';
+}
+function importBackupFromText(){
+  const t = document.getElementById('backupText').value.trim();
+  if(!t){ alert('الصق البيانات أولاً'); return; }
+  try{ applyImport(JSON.parse(t)); }
+  catch(e){ alert('نص JSON غير صالح'); }
+}
+function applyImport(data){
+  if(!data || typeof data !== 'object' || !Array.isArray(data.animals)){
+    alert('بنية البيانات غير صحيحة'); return;
+  }
+  if(!confirm('سيتم استبدال البيانات الحالية. متابعة؟')) return;
+  DB = {
+    pens: data.pens||[], animals: data.animals||[], health: data.health||[],
+    vaccinations: data.vaccinations||[], feed: data.feed||[],
+    finance: data.finance||[], settings: data.settings||{farmName:'مراحي'}
+  };
+  saveDB(); render(); alert('تم الاستيراد بنجاح');
+}
+function resetData(){
+  if(!confirm('سيتم حذف كل البيانات نهائيًا. متابعة؟')) return;
+  if(!confirm('تأكيد أخير: هل أنت متأكد؟')) return;
+  DB = {pens:[],animals:[],health:[],vaccinations:[],feed:[],finance:[],settings:{farmName:'مراحي'}};
+  saveDB(); render();
+}
+
+/* ================= نافذة منبثقة ================= */
+function openModal(title, bodyHtml){
+  document.getElementById('modalRoot').innerHTML = `
+    <div class="modal-backdrop" onclick="if(event.target===this) closeModal()">
+      <div class="modal">
+        <div class="modal-head">
+          <h3>${esc(title)}</h3>
+          <button onclick="closeModal()">✕</button>
+        </div>
+        <div class="modal-body">${bodyHtml}</div>
+      </div>
+    </div>`;
+}
+function closeModal(){ document.getElementById('modalRoot').innerHTML = ''; }
+
+/* ================= التشغيل ================= */
+document.querySelectorAll('.bottomnav button').forEach(b=>{
+  b.addEventListener('click', ()=> switchTab(b.dataset.tab));
+});
+
+render();
+
+if('serviceWorker' in navigator && location.protocol.startsWith('http')){
+  window.addEventListener('load', ()=>{
+    navigator.serviceWorker.register('./service-worker.js').catch(()=>{});
+  });
+}
+</script>
+</body>
+</html>
